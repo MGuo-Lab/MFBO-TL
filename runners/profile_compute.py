@@ -53,15 +53,21 @@ def gp_cls(name):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument('--study', action='store_true', help='Profile the fitted GPs from the nAUC study')
     ap.add_argument('--n-seeds', type=int, default=2)
-    ap.add_argument('--out', default=str(REPO / 'outputs/flop_profile_blr'))
+    ap.add_argument('--out', type=Path)
     ap.add_argument('--benches', nargs='*', default=list(SCHED))
     ap.add_argument('--models', nargs='*', default=GP_MODELS + TL_MODELS)
     a = ap.parse_args()
     import torch
     from torch.utils.flop_counter import FlopCounterMode
-    torch.set_num_threads(int(os.environ.get('TORCH_THREADS', '4')))
-    out = Path(a.out)
+    torch.set_num_threads(int(os.environ.get('TORCH_THREADS', '1' if a.study else '4')))
+    if a.study:
+        from study_gp import MODELS
+        PUB.update(MFGP='GP-base', SparseMFGP='GP-SV', DKL='GP-DKL')
+        PUB.update(DNGOJoint='NN-base', TwoStageJoint='NN-PtJ', DNGOGradient='NN-E2E',
+                   SoftParameterSharing='NN-SPS', DomainAdaptationMMD='NN-MMD')
+    out = a.out or REPO / 'outputs' / ('profiles' if a.study else 'flop_profile_blr')
     out.mkdir(parents=True, exist_ok=True)
     csv = out / 'flop_profile.csv'
     rows = pd.read_csv(csv).to_dict('records') if csv.exists() else []
@@ -77,20 +83,23 @@ def main():
             for seed in range(42, 42 + a.n_seeds):
                 rng = np.random.RandomState(seed)
                 for frac in FRACTIONS:
-                    if (bn, PUB.get(mn, mn), seed, frac) in done:
-                        continue
                     n_hf = max(2, int(round(frac * nh_f)))
                     n_lf = max(2, int(round(frac * nl_f)))
                     perm = rng.permutation(npool)
                     lf_i = perm[:min(n_lf, npool)]
                     hf_i = rng.permutation(npool)[:n_hf]
+                    if (bn, PUB.get(mn, mn), seed, frac) in done:
+                        continue
                     rec = dict(benchmark=bn, model=PUB.get(mn, mn), seed=seed, fraction=frac, n_hf=n_hf, n_lf=n_lf, n_train=n_hf + n_lf, pool=npool, dim=dim, numpy_fit_flops=0, numpy_predict_flops=0)
                     t0 = time.time()
                     try:
                         torch.manual_seed(seed)
                         np.random.seed(seed)
                         if mn in GP_MODELS:
-                            model = gp_cls(mn)(dim, device=dev)
+                            if a.study:
+                                model = MODELS[PUB[mn]](dim, device=dev, bounds=(X.min(axis=0), X.max(axis=0)))
+                            else:
+                                model = gp_cls(mn)(dim, device=dev)
                             fc = FlopCounterMode(display=False, custom_mapping=custom)
                             with fc:
                                 model.fit(X[lf_i], bench.y_lf[lf_i], X[hf_i], bench.y_hf[hf_i])

@@ -1,0 +1,13 @@
+group,comparator,pairs,lower_NN_mean,favours_NN,unresolved,favours_comparator
+Molecular,GP-base,15,15,12,3,0
+Molecular,GP-SV,15,15,11,4,0
+Molecular,GP-DKL,15,15,12,3,0
+Molecular,All MFGPs,45,45,35,10,0
+Molecular,SFGP,15,15,15,0,0
+Molecular,Random HF,15,15,11,4,0
+Materials,GP-base,30,19,1,24,5
+Materials,GP-SV,30,14,3,19,8
+Materials,GP-DKL,30,28,20,9,1
+Materials,All MFGPs,90,61,24,52,14
+Materials,SFGP,30,30,28,2,0
+Materials,Random HF,30,30,26,4,0

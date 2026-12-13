@@ -1,16 +1,41 @@
-"""Generate the paper's numerical figures and supplementary tables."""
+"""Recreate the nAUC results and figures from the supplied search records."""
+
+import argparse
+import importlib
 from pathlib import Path
-import subprocess
-import sys
 
-ROOT = Path(__file__).resolve().parent
-SCRIPTS = [
-    'make_attainment', 'make_trajectories', 'make_grid', 'make_screening',
-    'make_scaling', 'make_acquisitions', 'make_calibration', 'make_compute', 'make_tables',
-]
+from study import analyse, records
+from study.metrics import ROOT
 
-if __name__ == '__main__':
-    for name in SCRIPTS:
-        subprocess.run([sys.executable, str(ROOT / 'figures' / f'{name}.py')],
-                       cwd=ROOT, check=True)
-    print('Figures and table values: figures/out/')
+
+def plot(out):
+    import matplotlib as mpl
+
+    mpl.use("Agg")
+    for group in ("figure", "supp"):
+        for i in range(1, 6):
+            with mpl.rc_context():
+                module = importlib.import_module(f"study.plots.{group}{i}")
+                module.draw(out)
+    print(f"Wrote five main and five supplementary figures in {out}")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--out", type=Path, default=ROOT / "outputs" / "study")
+    p.add_argument("--tables-only", action="store_true", help="Skip the ten PDF figures")
+    p.add_argument(
+        "--verify",
+        action="store_true",
+        help="Also check costs and replay all recorded candidate indices",
+    )
+    args = p.parse_args()
+    if args.verify:
+        records.verify()
+    analyse.main(args.out)
+    if not args.tables_only:
+        plot(args.out)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite this software when using the code or results."
 type: software
-title: "MFBO-TL: Transfer-Learning Surrogates for Scalable Multi-Fidelity Bayesian Optimization in Molecular and Materials Discovery"
+title: "MFBO-TL: Surrogate choice and the limits of global correlation in multi-fidelity Bayesian optimisation for molecular and materials discovery"
 authors:
   - family-names: Lee
     given-names: Jaewook
@@ -11,8 +11,6 @@ authors:
     given-names: Christian D.
   - family-names: Guo
     given-names: Miao
-version: 1.0.0
-date-released: 2026-09-17
 repository-code: "https://github.com/MGuo-Lab/MFBO-TL"
 url: "https://github.com/MGuo-Lab/MFBO-TL"
 license: MIT

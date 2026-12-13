@@ -1,5 +1,11 @@
 # Recorded results
 
+For the nAUC study, use [the search archive and analysis guide](nauc/README.md), [figure PDFs and table values](nauc/reference/) and [the grid manifest](grid/grid_manifest.csv). Run `python reproduce.py` at the repository root.
+
+## Earlier attainment analysis (v1.0.0)
+
+The following files and figures belong to the earlier analysis. Run `python reproduce_legacy.py` to regenerate them.
+
 All result files refer to the candidate pools in `data/`. Main experiments use
 seeds 42–81. GP-SV has 36 completed seeds on Branin-Fav and 39 on Branin-Unfav.
 Grid conditions use seeds 42–51; acquisition controls use seeds 42–61.

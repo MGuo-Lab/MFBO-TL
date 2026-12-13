@@ -289,7 +289,12 @@ def run_one(bench, cfg, model_name, seed, device):
     while cur < budget and it < max_it:
         it += 1
         rem = budget - cur
-        if rem >= 1.0:
+        if 'study_schedule' in cfg:
+            fidelity = cfg['study_schedule'](rem, lfc, rho, cfg['prefix'])
+            if fidelity is None or len(hf_idx if fidelity == 'H' else lf_idx) == len(X):
+                break
+            eval_hf = fidelity == 'H'
+        elif rem >= 1.0:
             eval_hf = not (rem >= rho and lfc < lf_per_hf)
         elif rem >= rho:
             eval_hf = False

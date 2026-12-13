@@ -5,7 +5,7 @@ All CSV files include `HF` and `LF`. Numeric feature columns are named `f0`,
 FreeSolv and Polarizability contain `smiles`; their RDKit descriptors are
 standardized and reduced to ten principal components at loading. HOPV15 and
 the five inorganic pools store ten principal components. Model inputs are
-standardized over the candidate pool. Each row is one candidate; row order
+standardized over the candidate pool. GP-base and SFGP then rescale them to the unit cube. Each row is one candidate. Row order
 also defines the indices in the query logs.
 
 | Pool | File | Candidates | Objective minimized | `rho` |
