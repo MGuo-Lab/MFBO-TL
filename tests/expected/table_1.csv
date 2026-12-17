@@ -1,0 +1,10 @@
+Benchmark,Objective,d,d_in,Candidates,rho,R2,B,Assumed cost
+COFs,max Xe/Kr selectivity,14,14,608,0.065,0.96,30,False
+FreeSolv,max hydration free energy (kcal/mol),210,10,640,0.1,0.87,30,False
+Polarizability,max normalised polarisability,210,10,1134,0.167,0.99,30,False
+HOPV15,max PCE (%),210,10,240,0.1,0.02,30,True
+Matbench-gap,min |Eg - 1.4| (eV),132,10,3347,0.05,0.46,30,True
+ExptGap-PBE,min |Eg - 1.4| (eV),132,10,3508,0.05,0.41,30,True
+Elastic-CHGNet,max mean G (GPa),132,10,9495,0.05,0.26,30,True
+Elastic-SevenNet,max mean G (GPa),132,10,9495,0.05,0.38,30,True
+Elastic-MatterSim,max mean G (GPa),132,10,9495,0.05,0.80,30,True

@@ -1,0 +1,5 @@
+Weighting,HF correction,NN at LF,GP at LF,GP minus NN [95% CI]
+Nine benchmarks,Scalar BLR,0.3968,0.3894,"-0.0074 [-0.0307, 0.0159]"
+Nine benchmarks,GP,0.4138,0.4279,"0.0141 [-0.0068, 0.0348]"
+Seven objectives,Scalar BLR,0.3636,0.3778,"0.0142 [-0.0088, 0.0367]"
+Seven objectives,GP,0.3766,0.4024,"0.0258 [0.0077, 0.0439]"

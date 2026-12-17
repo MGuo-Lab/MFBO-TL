@@ -1,86 +1,59 @@
 # MFBO-TL
 
-Code and data for **Surrogate choice and the limits of global correlation in
-multi-fidelity Bayesian optimisation for molecular and materials discovery**
-by Jaewook Lee, Ethan Errington, Christian D. Lorenz and Miao Guo.
+**Choosing a surrogate for multi-fidelity Bayesian optimisation in molecular and materials discovery**
 
-We compare five neural networks, three Gaussian processes and two high-fidelity
-baselines. The primary score is the normalised area under the log-regret curve
-(nAUC). A lower score means the search found better candidates earlier at a
-given evaluation budget.
+Jaewook Lee, Ethan Errington, Christian D. Lorenz and Miao Guo
 
-- [Candidate pools and data sources](data/README.md) cover nine molecular and materials benchmarks and four synthetic benchmarks.
-- [126 controlled LF sources](data/grid_cells/) share the Polarizability candidates and HF values. The [manifest](results/grid/grid_manifest.csv) gives the settings.
-- [Search records](results/nauc/README.md) contain 25,919 records across the main and supplementary analyses, including overlapping controls. All contain the seed, evaluation schedule, costs, simple regret and nAUC. Original candidate indices survive for 10,819 records. The other 15,100 have no recorded indices.
-- [Figure PDFs and numerical tables](results/nauc/reference/) can be read directly. The [experiment guide](docs/experiments.md) gives model settings and refit commands.
+This repository contains the inputs, query histories, model implementations and analysis for the paper. The experiments compare neural networks and Gaussian processes under a shared budget for low-fidelity (LF) and high-fidelity (HF) evaluations. They cover nine molecular and materials benchmarks and 126 controlled LF conditions on Polarizability.
 
 ## Reproduce the paper
 
-Use Python 3.12 on Linux. The analysis was tested on Ubuntu 24.04 with a CPU.
-The repository includes the numerical inputs and the schematic for Fig. 1a.
-After installation the analysis runs offline, without training models or installing TeX.
+Use Python 3.12. Run these commands from the repository root.
 
 ```bash
-git clone https://github.com/MGuo-Lab/MFBO-TL.git
-cd MFBO-TL
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-analysis.txt
 python reproduce.py --verify
 ```
 
-The command checks the cost schedules, replays the available candidate indices,
-recomputes nAUC from the trajectories and writes five main and five supplementary
-figures, Table 1, Supplementary Tables 4–12 and the supporting CSVs to
-`outputs/study/`. Use `--tables-only` to skip the PDFs or `--out PATH` to change
-the output directory.
+After installation the analysis runs offline on a CPU. It reconstructs costs, incumbent regret and normalised area under the log-regret curve (nAUC) from 4,390,652 candidate selections in 17,964 searches. Saved scores are used only for comparison. Lower nAUC means faster progress.
 
-Two checks on the output are a mean nAUC of **0.5106** for NN-base across the
-nine main benchmarks and lower mean nAUC for NN-base in **114, 77 and 83** of
-the 126 conditions compared with GP-base, GP-SV and GP-DKL, respectively.
-See [the output guide](results/nauc/README.md#paper-outputs) for the file names.
+| Results in `outputs/` | Contents |
+|---|---|
+| `figures/` | Main Figs. 1–5 and Supplementary Figs. 1–3 as PDFs |
+| `table_1.csv` and `table_s1.csv` to `table_s6.csv` | All seven tables at manuscript precision |
+| `scores.csv` and `benchmark_means.csv` | Per-seed scores and means, including the controls |
+| `paired.csv`, `wilcoxon.csv` and `offset.csv` | Paired differences, confidence intervals and tests |
+| `grid_nauc_scores.csv`, `ranking.csv` and `price.csv` | Ranking and LF price experiments |
+| `composition_means.csv` and `frozen_summary.csv` | Shared shear-modulus candidates and LF substitutions |
+| `scaling.csv` and `si_fit_counts.csv` | Per-fit scaling and full-search operation counts |
 
-## Inspect one search
+The expected nine-benchmark means are **0.396** for NN-base, **0.460** for GP-SV, **0.475** for GP-base and **0.513** for GP-DKL. Removing the additive LF offset from NN-base gives **0.500**.
 
-```bash
-python -m study.records networks --pool HOPV15 --model NN-base --seed 42 --out outputs/queries.csv
-```
+`--verify` checks the input digests, regenerates all 410 farthest-point designs, compares 71 table rows with the manuscript and checks key numerical results. Use `--no-figures` for the numerical analysis alone. The default copies the vector schematic for Fig. 1 and draws the other seven figures from the analysis. With [Tectonic](https://tectonic-typesetting.github.io/) installed, `--tex` also rebuilds the schematic from [TikZ](figures/overview.tex). The first TeX run may download packages.
 
-Each CSV row gives one evaluation. The initial batch shares step zero. The
-`candidate` field is the zero-based row index in the corresponding pool.
-For older runs without indices, `candidate` and `objective` are empty.
-All refits made with the current runner save both fields as `idx` and `observed`.
+## Run the models
 
-## Refit a model
-
-Install the CPU build of PyTorch and the additional packages in the same environment.
+The optional training environment adds PyTorch, BoTorch, GPyTorch and RDKit. On Linux the first command selects a CPU build.
 
 ```bash
-python -m pip install torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.4.1
 python -m pip install -r requirements.txt
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-python runners/run_study.py --pool Branin-Unfav --models NN-base --seeds 42 --check networks
+python refit.py --pool FreeSolv --model NN-base --seed 42 --steps 2 --compare
+python -m unittest discover -s tests
 ```
 
-This runs a complete search and compares its expenditure, regret trajectory
-and nAUC with the archive. The reference score is **0.186563753**.
-The runner writes a query log and a summary to `outputs/searches/`.
-See [all refit options and controls](docs/experiments.md) for additional examples.
+Omit `--steps 2` for a complete search. The optimiser starts from the candidate features and seed and refits from scratch at every decision. With `--compare` it reads the historical selections after the search and checks every candidate ID and fidelity. Separate diagnostics intentionally hold the observed candidates fixed.
 
-## Tests and earlier results
+See the [experiment guide](docs/reproduction.md) for all model names, control experiments, cost rules, profiling, frozen-design refits and numerical tolerances.
 
-```bash
-python -m pip install pytest
-python -m pytest -q
-```
+## Where the paper's archives live
 
-The [v1.0.0 tag](https://github.com/MGuo-Lab/MFBO-TL/tree/v1.0.0)
-preserves the earlier attainment study. Its scripts and records remain available
-via `python reproduce_legacy.py`, [the earlier experiment guide](docs/legacy-experiments.md)
-and `requirements-v1.txt` for the original Python 3.9 environment.
+| Manuscript reference | Files |
+|---|---|
+| Benchmark archive | [Candidate pools and sources](data/README.md), [shared structure index](data/elastic_index.csv), [preparation code](benchmarks/) |
+| Matched analysis archive | [Recorded experiments](archive/), [search](refit.py), [models](models/), [statistics](study/) and [figures](figures/) |
+| Offset analysis | The `control` runs in [the manifest](archive/runs.csv), [correction models](models/correction.py), [paired analysis](study/analysis.py) and [Supplementary Fig. 1](figures/figS1.py) |
 
-## Citation and licence
-
-Please cite the [software](CITATION.cff) and the [sources of the data](data/README.md#sources)
-you use. Code is distributed under the [MIT licence](LICENSE). Third-party
-materials retain their source terms, listed in [the notices](THIRD_PARTY_NOTICES.md).
+The [software licence](LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md) and [citation metadata](CITATION.cff) apply. Please cite the paper and the [original data sources](data/README.md#sources) when using these materials.

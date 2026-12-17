@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite this software when using the code or results."
 type: software
-title: "MFBO-TL: Surrogate choice and the limits of global correlation in multi-fidelity Bayesian optimisation for molecular and materials discovery"
+title: "MFBO-TL: Choosing a surrogate for multi-fidelity Bayesian optimisation in molecular and materials discovery"
 authors:
   - family-names: Lee
     given-names: Jaewook
